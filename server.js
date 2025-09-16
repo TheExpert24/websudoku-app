@@ -6,7 +6,7 @@ const https = require('https');
 const querystring = require('querystring');
 const WebSocket = require('ws');
 
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 3000;
 
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
@@ -617,6 +617,20 @@ wss.on('connection', (ws) => {
                         type: 'chat',
                         message: data.message,
                         player: data.player
+                    }));
+                }
+            });
+            return;
+        }
+        
+        if (data.type === 'color-change') {
+            // Broadcast color change to all players in the room
+            room.players.forEach(client => {
+                if (client.readyState === WebSocket.OPEN) {
+                    client.send(JSON.stringify({
+                        type: 'color-change',
+                        player: data.player,
+                        color: data.color
                     }));
                 }
             });
