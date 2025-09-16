@@ -49,6 +49,10 @@ class SudokuGame {
         this._notifTimeout = null;
 
         this.init();
+        this.setupHamburgerMenu();
+        this.selectedColor = '#0066FF';
+        this.player1Color = '#0066FF';
+        this.player2Color = '#00AA00';
     }
 
     init() {
@@ -392,6 +396,15 @@ class SudokuGame {
                 const senderName = `Player ${data.player}`;
                 const messageType = data.player === this.playerNum ? 'own' : 'other';
                 this.addChatMessage(senderName, data.message, messageType);
+            }
+            if (data.type === 'color-change') {
+                if (data.player === 1) {
+                    this.player1Color = data.color;
+                    document.documentElement.style.setProperty('--player1-color', data.color);
+                } else {
+                    this.player2Color = data.color;
+                    document.documentElement.style.setProperty('--player2-color', data.color);
+                }
             }
         };
     }
@@ -1178,6 +1191,87 @@ class SudokuGame {
 
     checkThemeChange() {
         setTimeout(() => this.checkThemeChange(), 2000);
+    }
+
+    setupHamburgerMenu() {
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const menuDropdown = document.getElementById('menu-dropdown');
+        const colorChanger = document.getElementById('color-changer');
+        const newGameBtn = document.getElementById('new-game');
+        const colorModal = document.getElementById('color-modal');
+        const closeColorModal = document.getElementById('close-color-modal');
+        const colorOptions = document.querySelectorAll('.color-option');
+
+        if (hamburgerBtn && menuDropdown) {
+            hamburgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menuDropdown.classList.toggle('show');
+            });
+
+            document.addEventListener('click', () => {
+                menuDropdown.classList.remove('show');
+            });
+        }
+
+        if (colorChanger && colorModal) {
+            colorChanger.addEventListener('click', (e) => {
+                e.preventDefault();
+                colorModal.style.display = 'block';
+                menuDropdown.classList.remove('show');
+            });
+        }
+
+        if (newGameBtn) {
+            newGameBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (this.isMultiplayer) {
+                    this.showNotification('Cannot load a new game while in multiplayer');
+                } else {
+                    this.newGame();
+                }
+                menuDropdown.classList.remove('show');
+            });
+        }
+
+        if (closeColorModal && colorModal) {
+            closeColorModal.addEventListener('click', () => {
+                colorModal.style.display = 'none';
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === colorModal) {
+                    colorModal.style.display = 'none';
+                }
+            });
+        }
+
+        colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                colorOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                this.selectedColor = option.dataset.color;
+                if (this.isMultiplayer && this.playerNum) {
+                    if (this.playerNum === 1) {
+                        this.player1Color = this.selectedColor;
+                        document.documentElement.style.setProperty('--player1-color', this.selectedColor);
+                    } else {
+                        this.player2Color = this.selectedColor;
+                        document.documentElement.style.setProperty('--player2-color', this.selectedColor);
+                    }
+                    // Send color change to other player
+                    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        this.ws.send(JSON.stringify({
+                            type: 'color-change',
+                            player: this.playerNum,
+                            color: this.selectedColor
+                        }));
+                    }
+                } else {
+                    document.documentElement.style.setProperty('--custom-correct-color', this.selectedColor);
+                }
+                colorModal.style.display = 'none';
+            });
+        });
     }
 }
 

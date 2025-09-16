@@ -1,11 +1,58 @@
 {
-  "name": "sudoku-web-game",
+  "name": "websudoku-desktop",
   "version": "1.0.0",
-  "description": "A Sudoku game web application with multiplayer support and Spotify integration",
-  "main": "server.js",
+  "description": "A desktop Sudoku game application with multiplayer support and Spotify integration",
+  "main": "main.js",
+  "homepage": ".",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "server": "node server.js",
+    "build": "electron-builder",
+    "build-mac": "electron-builder --mac",
+    "build-win": "electron-builder --win",
+    "build-linux": "electron-builder --linux",
+    "dist": "npm run build"
+  },
+  "build": {
+    "appId": "com.websudoku.desktop",
+    "productName": "WebSudoku",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.games",
+      "icon": "image.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "win": {
+      "icon": "image.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "image.png",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        }
+      ]
+    }
   },
   "keywords": [
     "sudoku",
@@ -24,6 +71,10 @@
     "axios": "^1.11.0",
     "dotenv": "^16.6.1",
     "uuid": "^11.1.0",
-    "ws": "^8.18.3"
+    "ws": "^8.18.3",
+    "electron": "^28.0.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.9.1"
   }
 }
